@@ -3,40 +3,59 @@ const cors = require("cors");
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+
+const bodyParser = require("body-parser");
+const jsonParser = bodyParser.json();
 
 const PORT = 8080;
 
-// Hardcoded data
 let BlogPosts = [
   {
     slug: "first-blog-post",
     title: "First Blog Post",
-    description: "Lorem ipsum dolor sit amet"
+    content: "Lorem ipsum dolor sit amet",
+    author: "admin"
   },
   {
     slug: "second-blog-post",
     title: "Second Blog Post",
-    description: "Hello React Router v6"
+    content: "Hello React Router v6",
+    author: "admin"
   }
 ];
 
-app.get("/count", (req, res)=>{
-    res.json({
-     count : BlogPosts.length,  
-    });
-})
+
 
 app.get("/", (req, res) => {
   res.json("Hello world");
 });
 
-// API 1: Get all posts
 app.get("/api/posts", (req, res) => {
   res.json(BlogPosts);
 });
 
-// API 2: Get post by slug
+app.post("/api/login", jsonParser, (req, res) => {
+  const { username, password } = req.body;
+  // Giả lập check database
+  if (username === "admin" && password === "123") {
+    res.status(200).json({ message: "Login successful", user: { username } });
+  } else {
+    res.status(401).json({ message: "Invalid credentials" });
+  }
+});
+
+// Add new post
+app.post("/api/newpost", jsonParser, (req, res) => {
+  const post = {
+    slug: req.body.slug,
+    title: req.body.title,
+    content: req.body.content,
+    author: req.body.author || "admin",
+  };
+  BlogPosts.push(post);
+  res.status(200).send({ message: "Posted successful", post });
+});
+
 app.get("/api/post/:slug", (req, res) => {
   const slug = req.params.slug;
   const post = BlogPosts.find(p => p.slug === slug);
@@ -48,8 +67,6 @@ app.get("/api/post/:slug", (req, res) => {
   res.json(post);
 });
 
-
-// chạy server
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
