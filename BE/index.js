@@ -24,8 +24,6 @@ let BlogPosts = [
   }
 ];
 
-
-
 app.get("/", (req, res) => {
   res.json("Hello world");
 });
@@ -36,7 +34,6 @@ app.get("/api/posts", (req, res) => {
 
 app.post("/api/login", jsonParser, (req, res) => {
   const { username, password } = req.body;
-  // Giả lập check database
   if (username === "admin" && password === "123") {
     res.status(200).json({ message: "Login successful", user: { username } });
   } else {
@@ -69,4 +66,9 @@ app.get("/api/post/:slug", (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
+});
+
+app.post("/comment", jsonParser, (req, res)=>{
+  const a = req.body;
+  res.status(200).json(a);
 });
